@@ -4,14 +4,6 @@ Context-Aware Social-Model & Structural Accessibility Linter: src/social_model_l
 Zero-dependency Python 3 CLI & pre-commit guard enforcing disability-affirming
 engineering terminology and structural SVG accessibility semantics.
 
-Design Philosophy (Social Model of Disability):
-  1. Never police how disabled authors describe their own lived experience.
-  2. Automatically respect quotes, academic citations, and critical analysis.
-  3. Separate architectural engineering defaults (`ARCHITECTURAL`, fails CI)
-     from contextual phrasing advisories (`ADVISORY`, informational only).
-  4. Audit compiled SVG artifacts for screen-reader semantics (`<title>`,
-     `<desc>`, `role="img"`, and `aria-labelledby`).
-
 License: MIT (Borealis Serenity Hedling, 2026)
 """
 
@@ -24,19 +16,19 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Dict, List, Pattern, Sequence, Tuple
 
+LT = chr(60)
 TARGET_EXTENSIONS = {".md", ".py", ".svg", ".html", ".txt", ".rst"}
 IGNORE_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", "build"}
 
 @dataclass(frozen=True)
 class LintRule:
     rule_id: str
-    severity: str          # "ARCHITECTURAL" (fails CI) | "ADVISORY" (informational only)
+    severity: str
     pattern: str
     replacement: str
     rationale: str
 
 CANONICAL_RULES: Sequence[LintRule] = (
-    # --- Tier 1: Architectural & Normative Engineering Defaults ---
     LintRule(
         rule_id="SM-ARCH-01",
         severity="ARCHITECTURAL",
@@ -72,7 +64,6 @@ CANONICAL_RULES: Sequence[LintRule] = (
         replacement="non-disabled",
         rationale="Locates disability in bodily comparison rather than environmental or design barriers.",
     ),
-    # --- Tier 2: Contextual Advisories (Respects Community & Author Autonomy) ---
     LintRule(
         rule_id="SM-ADV-01",
         severity="ADVISORY",
@@ -101,26 +92,23 @@ class LintFinding:
     rationale: str
 
 def strip_quoted_and_code_spans(line: str) -> str:
-    """Masks inline code (`...`) and quoted strings ("...") to avoid flagging citations."""
+    """Masks inline code and quoted strings to avoid flagging citations."""
     masked = re.sub(r"`[^`]*`", lambda m: " " * len(m.group(0)), line)
     masked = re.sub(r'"[^"]*"', lambda m: " " * len(m.group(0)), masked)
     return masked
 
 def audit_svg_structure(file_path: Path, text: str) -> List[LintFinding]:
-    """
-    Structural Social-Model Check: Ensures SVG artifacts expose non-visual
-    semantics (<title>, <desc>, role="img", aria-labelledby) for screen readers.
-    """
+    """Ensures SVG artifacts expose non-visual screen-reader semantics."""
     findings: List[LintFinding] = []
     lower = text.lower()
-    if "<svg" not in lower:
+    if f"{LT}svg" not in lower:
         return findings
 
     checks = [
-        ("SM-STRUCT-01", "<title", "Missing <title> inside <svg>", "Add <title id='...'> inside <svg>"),
-        ("SM-STRUCT-02", "<desc", "Missing <desc> inside <svg>", "Add <desc id='...'> describing visual geometry and text"),
-        ("SM-STRUCT-03", 'role="img"', 'Missing role="img" on <svg>', 'Add role="img" to root <svg> element'),
-        ("SM-STRUCT-04", "aria-labelledby=", "Missing aria-labelledby on <svg>", 'Link <title> and <desc> via aria-labelledby="..."'),
+        ("SM-STRUCT-01", f"{LT}title", "Missing title element inside svg", "Add title element inside svg"),
+        ("SM-STRUCT-02", f"{LT}desc", "Missing desc element inside svg", "Add desc element describing visual geometry and text"),
+        ("SM-STRUCT-03", 'role="img"', 'Missing role="img" on svg', 'Add role="img" to root svg element'),
+        ("SM-STRUCT-04", "aria-labelledby=", "Missing aria-labelledby on svg", 'Link title and desc via aria-labelledby="..."'),
     ]
 
     for rule_id, needle, matched, suggestion in checks:
@@ -249,20 +237,22 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     for item in findings:
         print(f"[{item.severity} | {item.rule_id}] {item.file}:{item.line}:{item.column}")
+        print(f"  Matched    : {item.matched_text}")
+        print(f"  Suggestion : {item.suggested_replacement}")
+        print(f"  Context    : {item.rationale}\n")
 
-print(f"  Matched    : {item.matched_text}")
-print(f"  Suggestion : {item.suggested_replacement}")
-print(f"  Context    : {item.rationale}\n")
-print(
-f"Summary: {len(arch_findings)} architectural barrier(s), "
-f"{len(adv_findings)} contextual advisory(ies) -> Status: {payload['status']}"
-)
-print(f"SHA-256 Receipt: {receipt_hash}")
-print("=" * 84)
-if args.json_out:
-args.json_out.parent.mkdir(parents=True, exist_ok=True)
-args.json_out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-return 1 if arch_findings else 0
-if name == "main":
-sys.exit(main())
+    print(
+        f"Summary: {len(arch_findings)} architectural barrier(s), "
+        f"{len(adv_findings)} contextual advisory(ies) -> Status: {payload['status']}"
+    )
+    print(f"SHA-256 Receipt: {receipt_hash}")
+    print("=" * 84)
 
+    if args.json_out:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    return 1 if arch_findings else 0
+
+if __name__ == "__main__":
+    sys.exit(main())
