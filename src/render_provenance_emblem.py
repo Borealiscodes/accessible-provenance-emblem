@@ -4,13 +4,6 @@ Deterministic Accessible Provenance Emblem Compiler: src/render_provenance_emble
 Zero-dependency Python 3 CLI generating WCAG 2.2 AAA-verified, color-blind-safe,
 low-vision-friendly vector seals (SVG) and optional lossless RGBA PNG-24 files.
 
-Features:
-  - 3 WCAG-AAA verified themes: `nocturnal`, `daylight`, `monochrome`
-  - 4 deterministic geometric motifs: `crescent-wave`, `quill-nib`, `aperture`, `anchor-cassette`
-  - Low-vision character-length guardrails (prevents font-size shrinkage/clipping)
-  - Cardinal orientation diamond landmarks & native <title>/<desc> screen-reader tags
-  - Byte-identical SHA-256 provenance verification
-
 License: MIT (Borealis Serenity Hedling, 2026)
 """
 
@@ -22,37 +15,30 @@ import sys
 from pathlib import Path
 from typing import Dict
 
-# ---------------------------------------------------------------------------
-# WCAG 2.2 AAA Verified Theme Palettes
-# Every foreground/accent token clears >= 7.0:1 across CIE Trichromatic,
-# Protanopic, Deuteranopic, and Tritanopic spectral projections.
-# ---------------------------------------------------------------------------
-
 THEMES: Dict[str, Dict[str, str]] = {
     "nocturnal": {
-        "bg_core": "#0B0D12",       # Anti-halation deep obsidian
-        "primary_accent": "#F2C94C", # Spectral gold (outer ring, header, anchors)
-        "secondary_rule": "#88C9BF", # Mist teal (inner dashed ring, dividers)
-        "text_main": "#F4F1EA",      # Moonlight bone (high-luminance primary text)
-        "text_muted": "#D8E2DC",     # Soft mist (provenance footer stamp)
+        "bg_core": "#0B0D12",
+        "primary_accent": "#F2C94C",
+        "secondary_rule": "#88C9BF",
+        "text_main": "#F4F1EA",
+        "text_muted": "#D8E2DC",
     },
     "daylight": {
-        "bg_core": "#FAF8F5",       # Warm low-glare paper bone
-        "primary_accent": "#1E3A8A", # Deep cobalt ink
-        "secondary_rule": "#0F766E", # Deep slate-teal
-        "text_main": "#111827",      # High-contrast charcoal ink
-        "text_muted": "#374151",     # Muted graphite
+        "bg_core": "#FAF8F5",
+        "primary_accent": "#1E3A8A",
+        "secondary_rule": "#0F766E",
+        "text_main": "#111827",
+        "text_muted": "#374151",
     },
     "monochrome": {
-        "bg_core": "#121212",       # Anti-halation carbon
-        "primary_accent": "#F3F4F6", # High-luminance silver
-        "secondary_rule": "#D1D5DB", # Crisp light gray
-        "text_main": "#FFFFFF",      # Pure white
-        "text_muted": "#E5E7EB",     # Light gray footer
+        "bg_core": "#121212",
+        "primary_accent": "#F3F4F6",
+        "secondary_rule": "#D1D5DB",
+        "text_main": "#FFFFFF",
+        "text_muted": "#E5E7EB",
     },
 }
 
-# Low-vision readability guardrails (max characters before scaling degrades legibility)
 CHAR_LIMITS = {
     "org": 28,
     "headline1": 14,
@@ -61,9 +47,6 @@ CHAR_LIMITS = {
     "subline2": 28,
 }
 
-# ---------------------------------------------------------------------------
-# Deterministic Geometric Motif Builders (Centered around x=512, y=232)
-# ---------------------------------------------------------------------------
 
 def render_motif(motif: str, c: Dict[str, str]) -> str:
     """Returns pure deterministic SVG primitives for the selected motif."""
@@ -129,9 +112,6 @@ def render_motif(motif: str, c: Dict[str, str]) -> str:
 
     raise ValueError(f"Unsupported motif: {motif}")
 
-# ---------------------------------------------------------------------------
-# Deterministic SVG Compiler
-# ---------------------------------------------------------------------------
 
 def validate_text_lengths(fields: Dict[str, str], strict: bool = False) -> None:
     """Checks custom strings against low-vision character-width guardrails."""
@@ -145,6 +125,7 @@ def validate_text_lengths(fields: Dict[str, str], strict: bool = False) -> None:
             if strict:
                 raise ValueError(msg)
             print(f"WARNING: {msg}", file=sys.stderr)
+
 
 def build_provenance_svg(
     org: str = "OPEN CREATIVE COMMONS",
@@ -165,7 +146,6 @@ def build_provenance_svg(
 
     c = THEMES[theme]
 
-    # Split headline cleanly across up to two centered lines
     words = headline.strip().split()
     if len(words) <= 1:
         h1, h2 = headline.strip(), ""
@@ -194,7 +174,6 @@ def build_provenance_svg(
         f"{esc['subline1']}, {esc['subline2']}."
     )
 
-    # Adjust vertical positioning gracefully if headline is 1 line vs 2 lines
     if esc["headline2"]:
         headline_block = [
             f'  <text x="512" y="472" text-anchor="middle" fill="{c["text_main"]}" '
@@ -211,7 +190,7 @@ def build_provenance_svg(
             f'font-size="96" letter-spacing="5">{esc["headline1"]}</text>',
         ]
 
-      svg_lines = [
+    svg_lines = [
         f'<svg xmlns="http://w3.org" viewBox="0 0 1024 1024" '
         f'width="{size}" height="{size}" role="img" aria-labelledby="sealTitle sealDesc">',
         f'  <title id="sealTitle">{title_text}</title>',
@@ -245,118 +224,104 @@ def build_provenance_svg(
         "",
         "  <!-- Twin Divider Rules -->",
         f'  <line x1="204" y1="622" x2="820" y2="622" stroke="{c["secondary_rule"]}" stroke-width="4" />',
-        f'  <line x1="204" y1="636" x2="820" y2="636" stroke="{c["secondary_rule"]}" stroke-width="4" />',
-        "",
-        "  <!-- Sub-Legends -->",
-        f'  <text x="512" y="698" text-anchor="middle" fill="{c["text_main"]}" '
-        'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="700" '
-        f'font-size="31" letter-spacing="2">{esc["subline1"]}</text>',
-        "",
-        f'  <text x="512" y="746" text-anchor="middle" fill="{c["text_main"]}" '
-        'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="500" '
-        f'font-size="26" letter-spacing="1.8">{esc["subline2"]}</text>',
-        "",
-        "  <!-- Layer 5: Provenance & Accessibility Spec Stamp -->",
-        f'  <text fill="{c["text_muted"]}" fill-opacity="0.85" '
-        'font-family="DejaVu Sans Mono, monospace" font-size="17" letter-spacing="1.8">',
-        '    <textPath href="#bottomSpecArc" startOffset="50%" text-anchor="middle">',
-        f"      SPEC: APE-v1.0 • WCAG-AAA • {html.escape(theme.upper())} • DETERMINISTIC",
-        "    </textPath>",
-        "  </text>",
-        "</svg>",
-    ]
-    return "\n".join(svg_lines) + "\n"
 
-
+f'  <line x1="204" y1="636" x2="820" y2="636" stroke="{c["secondary_rule"]}" stroke-width="4" />',
+"",
+"  ",
+f'  <text x="512" y="698" text-anchor="middle" fill="{c["text_main"]}" '
+'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="700" '
+f'font-size="31" letter-spacing="2">{esc["subline1"]}',
+"",
+f'  <text x="512" y="746" text-anchor="middle" fill="{c["text_main"]}" '
+'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="500" '
+f'font-size="26" letter-spacing="1.8">{esc["subline2"]}',
+"",
+"  ",
+f'  <text fill="{c["text_muted"]}" fill-opacity="0.85" '
+'font-family="DejaVu Sans Mono, monospace" font-size="17" letter-spacing="1.8">',
+'    ',
+f"      SPEC: APE-v1.0 • WCAG-AAA • {html.escape(theme.upper())} • DETERMINISTIC",
+"    ",
+"  ",
+"",
+]
+return "\n".join(svg_lines) + "\n"
 def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
-# ---------------------------------------------------------------------------
-# CLI Entrypoint
-# ---------------------------------------------------------------------------
-
-
+return hashlib.sha256(data).hexdigest()
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Deterministic Accessible Provenance Emblem Compiler (WCAG 2.2 AAA)."
-    )
-    parser.add_argument("--org", default="OPEN CREATIVE COMMONS", help="Organization or publication header.")
-    parser.add_argument("--headline", default="HUMAN AUTHORED", help="Primary central seal text.")
-    parser.add_argument("--subline1", default="NO STOCHASTIC PROMPTS", help="Upper sub-legend.")
-    parser.add_argument("--subline2", default="ASSISTIVE TOOLS WELCOME", help="Lower sub-legend.")
-    parser.add_argument(
-        "--motif",
-        default="quill-nib",
-        choices=["crescent-wave", "quill-nib", "aperture", "anchor-cassette"],
-        help="Deterministic geometric motif.",
-    )
-    parser.add_argument(
-        "--theme",
-        default="nocturnal",
-        choices=list(THEMES.keys()),
-        help="WCAG 2.2 AAA verified theme palette.",
-    )
-    parser.add_argument("--size", type=int, default=2048, help="Output pixel dimensions (square).")
-    parser.add_argument(
-        "--out",
-        type=Path,
-        default=Path("dist/provenance_seal.svg"),
-        help="Output SVG file path.",
-    )
-    parser.add_argument(
-        "--png",
-        action="store_true",
-        help="Also compile lossless RGBA PNG-24 via cairosvg (if installed).",
-    )
-    parser.add_argument(
-        "--strict-guardrails",
-        action="store_true",
-        help="Fail with error if text exceeds low-vision character limits.",
-    )
-    args = parser.parse_args(argv)
-
-    svg_str = build_provenance_svg(
-        org=args.org,
-        headline=args.headline,
-        subline1=args.subline1,
-        subline2=args.subline2,
-        motif=args.motif,
-        theme=args.theme,
-        size=args.size,
-        strict_guardrails=args.strict_guardrails,
-    )
-    svg_bytes = svg_str.encode("utf-8")
-
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_bytes(svg_bytes)
-
-    print(f"[OK] Deterministic SVG compiled : {args.out}")
-    print(f"     Theme / Motif              : {args.theme} / {args.motif}")
-    print(f"     SVG SHA-256                : {sha256_bytes(svg_bytes)}")
-
-    if args.png:
-        try:
-            import cairosvg  # type: ignore
-
-            png_path = args.out.with_suffix(".png")
-            png_bytes = cairosvg.svg2png(
-                bytestring=svg_bytes,
-                output_width=args.size,
-                output_height=args.size,
-            )
-            png_path.write_bytes(png_bytes)
-            print(f"[OK] Lossless RGBA PNG written  : {png_path}")
-            print(f"     PNG SHA-256                : {sha256_bytes(png_bytes)}")
-        except ImportError:
-            print(
-                "[WARN] --png requested, but 'cairosvg' is not installed. "
-                "Install via `pip install cairosvg`.",
-                file=sys.stderr,
-            )
-
-    return 0
+parser = argparse.ArgumentParser(
+description="Deterministic Accessible Provenance Emblem Compiler (WCAG 2.2 AAA)."
+)
+parser.add_argument("--org", default="OPEN CREATIVE COMMONS", help="Organization or publication header.")
+parser.add_argument("--headline", default="HUMAN AUTHORED", help="Primary central seal text.")
+parser.add_argument("--subline1", default="NO STOCHASTIC PROMPTS", help="Upper sub-legend.")
+parser.add_argument("--subline2", default="ASSISTIVE TOOLS WELCOME", help="Lower sub-legend.")
+parser.add_argument(
+"--motif",
+default="quill-nib",
+choices=["crescent-wave", "quill-nib", "aperture", "anchor-cassette"],
+help="Deterministic geometric motif.",
+)
+parser.add_argument(
+"--theme",
+default="nocturnal",
+choices=list(THEMES.keys()),
+help="WCAG 2.2 AAA verified theme palette.",
+)
+parser.add_argument("--size", type=int, default=2048, help="Output pixel dimensions (square).")
+parser.add_argument(
+"--out",
+type=Path,
+default=Path("dist/provenance_seal.svg"),
+help="Output SVG file path.",
+)
+parser.add_argument(
+"--png",
+action="store_true",
+help="Also compile lossless RGBA PNG-24 via cairosvg (if installed).",
+)
+parser.add_argument(
+"--strict-guardrails",
+action="store_true",
+help="Fail with error if text exceeds low-vision character limits.",
+)
+args = parser.parse_args(argv)
+svg_str = build_provenance_svg(
+org=args.org,
+headline=args.headline,
+subline1=args.subline1,
+subline2=args.subline2,
+motif=args.motif,
+theme=args.theme,
+size=args.size,
+strict_guardrails=args.strict_guardrails,
+)
+svg_bytes = svg_str.encode("utf-8")
+args.out.parent.mkdir(parents=True, exist_ok=True)
+args.out.write_bytes(svg_bytes)
+print(f"[OK] Deterministic SVG compiled : {args.out}")
+print(f"     Theme / Motif              : {args.theme} / {args.motif}")
+print(f"     SVG SHA-256                : {sha256_bytes(svg_bytes)}")
+if args.png:
+try:
+import cairosvg  # type: ignore
+png_path = args.out.with_suffix(".png")
+png_bytes = cairosvg.svg2png(
+bytestring=svg_bytes,
+output_width=args.size,
+output_height=args.size,
+)
+png_path.write_bytes(png_bytes)
+print(f"[OK] Lossless RGBA PNG written  : {png_path}")
+print(f"     PNG SHA-256                : {sha256_bytes(png_bytes)}")
+except ImportError:
+print(
+"[WARN] --png requested, but 'cairosvg' is not installed. "
+"Install via pip install cairosvg.",
+file=sys.stderr,
+)
+return 0
+if name == "main":
+sys.exit(main())
 
 
-if __name__ == "__main__":
-    sys.exit(main())
