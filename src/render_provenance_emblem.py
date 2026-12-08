@@ -52,7 +52,6 @@ def render_motif(motif: str, c: Dict[str, str]) -> str:
     """Returns pure deterministic SVG primitives for the selected motif."""
     if motif == "crescent-wave":
         return "\n".join([
-            "  <!-- Motif: Nocturnal Crescent & Acoustic Waveform -->",
             f'  <path d="M 498 182 A 62 62 0 1 0 568 271 A 50 50 0 1 1 498 182 Z" fill="{c["primary_accent"]}" />',
             f'  <g stroke="{c["secondary_rule"]}" stroke-width="6" stroke-linecap="round">',
             '    <line x1="416" y1="225" x2="416" y2="249" />',
@@ -68,7 +67,6 @@ def render_motif(motif: str, c: Dict[str, str]) -> str:
 
     if motif == "quill-nib":
         return "\n".join([
-            "  <!-- Motif: Geometric Fountain-Pen Nib & Axis Ticks -->",
             f'  <polygon points="512,172 552,248 534,292 490,292 472,248" fill="none" stroke="{c["primary_accent"]}" stroke-width="6" stroke-linejoin="round" />',
             f'  <line x1="512" y1="172" x2="512" y2="244" stroke="{c["primary_accent"]}" stroke-width="5" />',
             f'  <circle cx="512" cy="248" r="8" fill="{c["secondary_rule"]}" />',
@@ -91,7 +89,6 @@ def render_motif(motif: str, c: Dict[str, str]) -> str:
                 f'    <line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" />'
             )
         return "\n".join([
-            "  <!-- Motif: Six-Blade Optical Aperture Iris -->",
             f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{c["primary_accent"]}" stroke-width="6" />',
             f'  <circle cx="{cx}" cy="{cy}" r="22" fill="none" stroke="{c["secondary_rule"]}" stroke-width="4" />',
             f'  <g stroke="{c["secondary_rule"]}" stroke-width="4" stroke-linecap="round">',
@@ -101,7 +98,6 @@ def render_motif(motif: str, c: Dict[str, str]) -> str:
 
     if motif == "anchor-cassette":
         return "\n".join([
-            "  <!-- Motif: Microcassette Cognitive Anchor -->",
             f'  <rect x="444" y="190" width="136" height="88" rx="8" fill="none" stroke="{c["primary_accent"]}" stroke-width="6" />',
             f'  <rect x="460" y="204" width="104" height="40" rx="4" fill="none" stroke="{c["secondary_rule"]}" stroke-width="4" />',
             f'  <circle cx="486" cy="224" r="12" fill="none" stroke="{c["primary_accent"]}" stroke-width="4" />',
@@ -190,8 +186,9 @@ def build_provenance_svg(
             f'font-size="96" letter-spacing="5">{esc["headline1"]}</text>',
         ]
 
+    svg_ns = "http://w3.org"
     svg_lines = [
-        f'<svg xmlns="http://w3.org" viewBox="0 0 1024 1024" '
+        f'<svg xmlns="{svg_ns}" viewBox="0 0 1024 1024" '
         f'width="{size}" height="{size}" role="img" aria-labelledby="sealTitle sealDesc">',
         f'  <title id="sealTitle">{title_text}</title>',
         f'  <desc id="sealDesc">{desc_text}</desc>',
@@ -200,14 +197,10 @@ def build_provenance_svg(
         '    <path id="bottomSpecArc" d="M 150,512 A 362,362 0 0,0 874,512" />',
         "  </defs>",
         "",
-        "  <!-- Layer 1: Anti-Halation Medallion Base (Exterior Canvas 100% Transparent) -->",
         f'  <circle cx="512" cy="512" r="460" fill="{c["bg_core"]}" />',
-        "",
-        "  <!-- Layer 2: Double Containment Rings -->",
         f'  <circle cx="512" cy="512" r="446" fill="none" stroke="{c["primary_accent"]}" stroke-width="14" />',
         f'  <circle cx="512" cy="512" r="418" fill="none" stroke="{c["secondary_rule"]}" stroke-width="5" stroke-dasharray="18 10" />',
         "",
-        "  <!-- Cardinal Orientation Diamonds (Low-Vision Anchor Points) -->",
         f'  <polygon points="512,42 528,66 512,90 496,66" fill="{c["primary_accent"]}" />',
         f'  <polygon points="512,934 528,958 512,982 496,958" fill="{c["primary_accent"]}" />',
         f'  <polygon points="42,512 66,496 90,512 66,528" fill="{c["primary_accent"]}" />',
@@ -215,29 +208,24 @@ def build_provenance_svg(
         "",
         motif_svg,
         "",
-        "  <!-- Layer 4: High-Contrast Open-Counter Typography -->",
         f'  <text x="512" y="362" text-anchor="middle" fill="{c["primary_accent"]}" '
         'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="700" '
         f'font-size="33" letter-spacing="3.2">{esc["org"]}</text>',
         "",
         *headline_block,
         "",
-        "  <!-- Twin Divider Rules -->",
         f'  <line x1="204" y1="622" x2="820" y2="622" stroke="{c["secondary_rule"]}" stroke-width="4" />',
-
-f'  <line x1="204" y1="636" x2="820" y2="636" stroke="{c["secondary_rule"]}" stroke-width="4" />',
-"",
-"  ",
-f'  <text x="512" y="698" text-anchor="middle" fill="{c["text_main"]}" '
-'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="700" '
-f'font-size="31" letter-spacing="2">{esc["subline1"]}',
-"",
-f'  <text x="512" y="746" text-anchor="middle" fill="{c["text_main"]}" '
-'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="500" '
-f'font-size="26" letter-spacing="1.8">{esc["subline2"]}',
-"",
-"  ",
-f'  <text fill="{c["text_muted"]}" fill-opacity="0.85" '
+        f'  <line x1="204" y1="636" x2="820" y2="636" stroke="{c["secondary_rule"]}" stroke-width="4" />',
+        "",
+        f'  <text x="512" y="698" text-anchor="middle" fill="{c["text_main"]}" '
+        'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="700" '
+        f'font-size="31" letter-spacing="2">{esc["subline1"]}</text>',
+        "",
+        f'  <text x="512" y="746" text-anchor="middle" fill="{c["text_main"]}" '
+        'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="500" '
+        f'font-size="26" letter-spacing="1.8">{esc["subline2"]}</text>',
+        "",
+        f'  <text fill="{c["text_muted"]}" fill-opacity="0.85" '
 'font-family="DejaVu Sans Mono, monospace" font-size="17" letter-spacing="1.8">',
 '    ',
 f"      SPEC: APE-v1.0 • WCAG-AAA • {html.escape(theme.upper())} • DETERMINISTIC",
@@ -323,5 +311,3 @@ file=sys.stderr,
 return 0
 if name == "main":
 sys.exit(main())
-
-
