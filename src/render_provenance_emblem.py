@@ -275,78 +275,84 @@ def sha256_bytes(data: bytes) -> str:
 # ---------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
-parser = argparse.ArgumentParser(
-description="Deterministic Accessible Provenance Emblem Compiler (WCAG 2.2 AAA)."
-)
-parser.add_argument("--org", default="OPEN CREATIVE COMMONS", help="Organization or publication header.")
-parser.add_argument("--headline", default="HUMAN AUTHORED", help="Primary central seal text.")
-parser.add_argument("--subline1", default="NO STOCHASTIC PROMPTS", help="Upper sub-legend.")
-parser.add_argument("--subline2", default="ASSISTIVE TOOLS WELCOME", help="Lower sub-legend.")
-parser.add_argument(
-"--motif",
-default="quill-nib",
-choices=["crescent-wave", "quill-nib", "aperture", "anchor-cassette"],
-help="Deterministic geometric motif.",
-)
-parser.add_argument(
-"--theme",
-default="nocturnal",
-choices=list(THEMES.keys()),
-help="WCAG 2.2 AAA verified theme palette.",
-)
-parser.add_argument("--size", type=int, default=2048, help="Output pixel dimensions (square).")
-parser.add_argument(
-"--out",
-type=Path,
-default=Path("dist/provenance_seal.svg"),
-help="Output SVG file path.",
-)
-parser.add_argument(
-"--png",
-action="store_true",
-help="Also compile lossless RGBA PNG-24 via cairosvg (if installed).",
-)
-parser.add_argument(
-"--strict-guardrails",
-action="store_true",
-help="Fail with error if text exceeds low-vision character limits.",
-)
-args = parser.parse_args(argv)
-svg_str = build_provenance_svg(
-org=args.org,
-headline=args.headline,
-subline1=args.subline1,
-subline2=args.subline2,
-motif=args.motif,
-theme=args.theme,
-size=args.size,
-strict_guardrails=args.strict_guardrails,
-)
-svg_bytes = svg_str.encode("utf-8")
-args.out.parent.mkdir(parents=True, exist_ok=True)
-args.out.write_bytes(svg_bytes)
-print(f"[OK] Deterministic SVG compiled : {args.out}")
-print(f"     Theme / Motif              : {args.theme} / {args.motif}")
-print(f"     SVG SHA-256                : {sha256_bytes(svg_bytes)}")
-if args.png:
-try:
-import cairosvg  # type: ignore
-png_path = args.out.with_suffix(".png")
-png_bytes = cairosvg.svg2png(
-bytestring=svg_bytes,
-output_width=args.size,
-output_height=args.size,
-)
-png_path.write_bytes(png_bytes)
-print(f"[OK] Lossless RGBA PNG written  : {png_path}")
-print(f"     PNG SHA-256                : {sha256_bytes(png_bytes)}")
-except ImportError:
-print(
-"[WARN] --png requested, but 'cairosvg' is not installed. "
-"Install via pip install cairosvg.",
-file=sys.stderr,
-)
-return 0
-if name == "main":
-sys.exit(main())
+    parser = argparse.ArgumentParser(
+        description="Deterministic Accessible Provenance Emblem Compiler (WCAG 2.2 AAA)."
+    )
+    parser.add_argument("--org", default="OPEN CREATIVE COMMONS", help="Organization or publication header.")
+    parser.add_argument("--headline", default="HUMAN AUTHORED", help="Primary central seal text.")
+    parser.add_argument("--subline1", default="NO STOCHASTIC PROMPTS", help="Upper sub-legend.")
+    parser.add_argument("--subline2", default="ASSISTIVE TOOLS WELCOME", help="Lower sub-legend.")
+    parser.add_argument(
+        "--motif",
+        default="quill-nib",
+        choices=["crescent-wave", "quill-nib", "aperture", "anchor-cassette"],
+        help="Deterministic geometric motif.",
+    )
+    parser.add_argument(
+        "--theme",
+        default="nocturnal",
+        choices=list(THEMES.keys()),
+        help="WCAG 2.2 AAA verified theme palette.",
+    )
+    parser.add_argument("--size", type=int, default=2048, help="Output pixel dimensions (square).")
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path("dist/provenance_seal.svg"),
+        help="Output SVG file path.",
+    )
+    parser.add_argument(
+        "--png",
+        action="store_true",
+        help="Also compile lossless RGBA PNG-24 via cairosvg (if installed).",
+    )
+    parser.add_argument(
+        "--strict-guardrails",
+        action="store_true",
+        help="Fail with error if text exceeds low-vision character limits.",
+    )
+    args = parser.parse_args(argv)
 
+    svg_str = build_provenance_svg(
+        org=args.org,
+        headline=args.headline,
+        subline1=args.subline1,
+        subline2=args.subline2,
+        motif=args.motif,
+        theme=args.theme,
+        size=args.size,
+        strict_guardrails=args.strict_guardrails,
+    )
+    svg_bytes = svg_str.encode("utf-8")
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_bytes(svg_bytes)
+
+    print(f"[OK] Deterministic SVG compiled : {args.out}")
+    print(f"     Theme / Motif              : {args.theme} / {args.motif}")
+    print(f"     SVG SHA-256                : {sha256_bytes(svg_bytes)}")
+
+    if args.png:
+        try:
+            import cairosvg  # type: ignore
+
+            png_path = args.out.with_suffix(".png")
+            png_bytes = cairosvg.svg2png(
+                bytestring=svg_bytes,
+                output_width=args.size,
+                output_height=args.size,
+            )
+            png_path.write_bytes(png_bytes)
+            print(f"[OK] Lossless RGBA PNG written  : {png_path}")
+            print(f"     PNG SHA-256                : {sha256_bytes(png_bytes)}")
+        except ImportError:
+            print(
+                "[WARN] --png requested, but 'cairosvg' is not installed. "
+                "Install via `pip install cairosvg`.",
+                file=sys.stderr,
+            )
+
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
