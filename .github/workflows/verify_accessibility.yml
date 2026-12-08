@@ -1,0 +1,61 @@
+name: Deterministic Accessibility & Provenance Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-and-compile:
+    name: WCAG-AAA Contrast, Determinism & Social-Model CI
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile deterministic sample emblems across all themes & motifs
+        run: |
+          mkdir -p dist/samples
+          for theme in nocturnal daylight monochrome; do
+            for motif in crescent-wave quill-nib aperture anchor-cassette; do
+              python3 src/render_provenance_emblem.py \
+                --org "OPEN ARCHIVE COLLECTIVE" \
+                --headline "HUMAN AUTHORED" \
+                --subline1 "NO STOCHASTIC PROMPTS" \
+                --subline2 "ASSISTIVE TOOLS WELCOME" \
+                --theme "$theme" \
+                --motif "$motif" \
+                --strict-guardrails \
+                --out "dist/samples/seal_${theme}_${motif}.svg"
+            done
+          done
+
+      - name: Run WCAG 2.2 AAA spectral contrast audit & export SHA-256 receipt
+        run: |
+          python3 src/contrast_audit.py --json-out dist/contrast_audit_receipt.json
+
+      - name: Run zero-dependency unit test suite (Contrast & Determinism)
+        run: |
+          python3 -m unittest discover -s tests -v
+
+      - name: Run context-aware social-model & SVG accessibility linter
+        run: |
+          python3 src/social_model_lint.py . --json-out dist/social_model_receipt.json
+
+      - name: Upload compiled emblems & SHA-256 audit receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessible-provenance-emblems-and-receipts
+          path: dist/
+          retention-days: 30
