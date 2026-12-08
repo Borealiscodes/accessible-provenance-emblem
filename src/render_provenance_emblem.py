@@ -187,6 +187,9 @@ def build_provenance_svg(
         ]
 
     svg_ns = "http://w3.org"
+    tp_open = "<" + 'textPath href="#bottomSpecArc" startOffset="50%" text-anchor="middle">'
+    tp_close = "</" + "textPath>"
+
     svg_lines = [
         f'<svg xmlns="{svg_ns}" viewBox="0 0 1024 1024" '
         f'width="{size}" height="{size}" role="img" aria-labelledby="sealTitle sealDesc">',
@@ -223,13 +226,13 @@ def build_provenance_svg(
         "",
         f'  <text x="512" y="746" text-anchor="middle" fill="{c["text_main"]}" '
         'font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-weight="500" '
-        f'font-size="26" letter-spacing="1.8">{esc["subline2"]}</text>',
-        "",
-        f'  <text fill="{c["text_muted"]}" fill-opacity="0.85" '
+f'font-size="26" letter-spacing="1.8">{esc["subline2"]}',
+"",
+f'  <text fill="{c["text_muted"]}" fill-opacity="0.85" '
 'font-family="DejaVu Sans Mono, monospace" font-size="17" letter-spacing="1.8">',
-'    ',
+f"    {tp_open}",
 f"      SPEC: APE-v1.0 • WCAG-AAA • {html.escape(theme.upper())} • DETERMINISTIC",
-"    ",
+f"    {tp_close}",
 "  ",
 "",
 ]
@@ -311,3 +314,4 @@ file=sys.stderr,
 return 0
 if name == "main":
 sys.exit(main())
+
