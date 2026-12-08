@@ -268,7 +268,7 @@ f"      SPEC: APE-v1.0 • WCAG-AAA • {html.escape(theme.upper())} • DETERMI
 ]
 return "\n".join(svg_lines) + "\n"
 def sha256_bytes(data: bytes) -> str:
-return hashlib.sha256(data).hexdigest()
+    return hashlib.sha256(data).hexdigest()
 
 ---------------------------------------------------------------------------
 
